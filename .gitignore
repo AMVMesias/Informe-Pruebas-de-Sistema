@@ -1,0 +1,20 @@
+# Variables de entorno
+.env
+
+# Archivos de tokens
+token.txt
+token_temp.txt
+
+# Node modules
+node_modules/
+
+# Logs
+*.log
+
+# Archivos de LaTeX auxiliares
+*.aux
+*.fdb_latexmk
+*.fls
+*.toc
+*.synctex.gz
+*.out

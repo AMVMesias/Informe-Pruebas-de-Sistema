@@ -1,0 +1,115 @@
+### ====================================
+### API Biblioteca - Pruebas REST Client
+### ====================================
+### Instala la extensión "REST Client" en VSCode
+### Haz clic en "Send Request" encima de cada petición
+
+@baseUrl = http://localhost:3000
+
+### =====================
+### 1. HEALTH CHECK
+### =====================
+GET {{baseUrl}}/api/health
+
+### =====================
+### 2. REGISTRO DE USUARIO
+### =====================
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+    "nombre": "Juan Perez",
+    "email": "juan.perez@espe.edu.ec",
+    "password": "password123"
+}
+
+### =====================
+### 3. LOGIN DE USUARIO
+### =====================
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "estudiante@espe.edu.ec",
+    "password": "password123"
+}
+
+### Guardar token de la respuesta anterior
+@token = {{login.response.body.token}}
+
+### =====================
+### 4. CREAR RESERVA (Formato 12h correcto)
+### =====================
+POST {{baseUrl}}/api/reservas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "sala": "Sala B",
+    "fecha": "2025-12-22",
+    "horaInicio": "10:00 AM",
+    "horaFin": "12:00 PM",
+    "proposito": "Reunion de estudio para proyecto final"
+}
+
+### =====================
+### 5. OBTENER RESERVAS
+### =====================
+GET {{baseUrl}}/api/reservas
+Authorization: Bearer {{token}}
+
+### =====================
+### 6. CANCELAR RESERVA (reemplaza el ID)
+### =====================
+# @reservaId = TU_ID_AQUI
+# DELETE {{baseUrl}}/api/reservas/{{reservaId}}
+# Authorization: Bearer {{token}}
+
+
+### ============================================
+### PRUEBAS DE REGRESIÓN
+### ============================================
+
+### PRUEBA 1: Formato 24 horas (DEBE FALLAR - 400)
+POST {{baseUrl}}/api/reservas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "sala": "Sala C",
+    "fecha": "2025-12-23",
+    "horaInicio": "15:00",
+    "horaFin": "17:00",
+    "proposito": "Prueba formato 24 horas"
+}
+
+### PRUEBA 2: Reserva en Domingo (DEBE FALLAR - 400)
+### 2025-12-21 es domingo
+POST {{baseUrl}}/api/reservas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "sala": "Sala D",
+    "fecha": "2025-12-21",
+    "horaInicio": "10:00 AM",
+    "horaFin": "12:00 PM",
+    "proposito": "Prueba reserva domingo"
+}
+
+
+### ============================================
+### PRUEBAS DE SEGURIDAD
+### ============================================
+
+### PRUEBA 3: Acceso SIN TOKEN (DEBE FALLAR - 401)
+GET {{baseUrl}}/api/reservas
+
+### PRUEBA 4: Token INVÁLIDO (DEBE FALLAR - 401)
+GET {{baseUrl}}/api/reservas
+Authorization: Bearer token_invalido_12345
+
+### PRUEBA 5: Borrar reserva que no existe (DEBE FALLAR - 404)
+DELETE {{baseUrl}}/api/reservas/507f1f77bcf86cd799439011
+Authorization: Bearer {{token}}

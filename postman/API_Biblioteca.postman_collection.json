@@ -1,0 +1,596 @@
+{
+    "info": {
+        "_postman_id": "biblioteca-reservas-api-2024",
+        "name": "API Biblioteca",
+        "description": "Colección de pruebas para la API de Gestión de Reservas de Biblioteca.\n\nPráctica 4 - Pruebas de Sistema\nDepartamento de Ciencias de la Computación - ESPE",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "Autenticación",
+            "item": [
+                {
+                    "name": "Registro de usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has token', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData).to.have.property('token');",
+                                    "    pm.environment.set('auth_token', jsonData.token);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has user data', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData).to.have.property('usuario');",
+                                    "    pm.expect(jsonData.usuario).to.have.property('id');",
+                                    "    pm.environment.set('user_id', jsonData.usuario.id);",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nombre\": \"Estudiante ESPE\",\n    \"email\": \"estudiante@espe.edu.ec\",\n    \"password\": \"password123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "register"
+                            ]
+                        },
+                        "description": "Registra un nuevo usuario en el sistema"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login de usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has token', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData).to.have.property('token');",
+                                    "    pm.environment.set('auth_token', jsonData.token);",
+                                    "});",
+                                    "",
+                                    "pm.test('Login successful message', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.message).to.include('exitoso');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"estudiante@espe.edu.ec\",\n    \"password\": \"password123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "Inicia sesión y obtiene token JWT"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Reservas",
+            "item": [
+                {
+                    "name": "Crear reserva",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 201', function () {",
+                                    "    pm.response.to.have.status(201);",
+                                    "});",
+                                    "",
+                                    "pm.test('Reserva creada exitosamente', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.message).to.include('exitosamente');",
+                                    "    pm.expect(jsonData).to.have.property('reserva');",
+                                    "    pm.environment.set('reserva_id', jsonData.reserva._id);",
+                                    "});",
+                                    "",
+                                    "pm.test('Reserva has required fields', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.reserva).to.have.property('sala');",
+                                    "    pm.expect(jsonData.reserva).to.have.property('fecha');",
+                                    "    pm.expect(jsonData.reserva).to.have.property('horaInicio');",
+                                    "    pm.expect(jsonData.reserva).to.have.property('horaFin');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sala\": \"Sala A\",\n    \"fecha\": \"2024-12-20\",\n    \"horaInicio\": \"03:00 PM\",\n    \"horaFin\": \"05:00 PM\",\n    \"proposito\": \"Estudio grupal para exámenes finales\",\n    \"notas\": \"Necesitamos proyector\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Crea una nueva reserva de sala (requiere formato 12h AM/PM)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Obtener reservas",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Response is an array', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData).to.have.property('reservas');",
+                                    "    pm.expect(jsonData.reservas).to.be.an('array');",
+                                    "});",
+                                    "",
+                                    "pm.test('Response has cantidad field', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData).to.have.property('cantidad');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Obtiene todas las reservas del usuario autenticado"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Cancelar reserva",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "",
+                                    "pm.test('Reserva cancelada exitosamente', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.message).to.include('cancelada');",
+                                    "});",
+                                    "",
+                                    "pm.test('Estado actualizado a cancelada', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.reserva.estado).to.equal('cancelada');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas/{{reserva_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas",
+                                "{{reserva_id}}"
+                            ]
+                        },
+                        "description": "Cancela una reserva existente"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Pruebas de Regresión",
+            "item": [
+                {
+                    "name": "Crear reserva - Formato 24h (debe fallar)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 400', function () {",
+                                    "    pm.response.to.have.status(400);",
+                                    "});",
+                                    "",
+                                    "pm.test('Error message about format', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.error).to.be.true;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sala\": \"Sala A\",\n    \"fecha\": \"2024-12-21\",\n    \"horaInicio\": \"15:00\",\n    \"horaFin\": \"17:00\",\n    \"proposito\": \"Prueba formato 24 horas\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Intenta crear reserva con formato 24h (debe rechazarse)"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Crear reserva - Domingo (debe fallar)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 400', function () {",
+                                    "    pm.response.to.have.status(400);",
+                                    "});",
+                                    "",
+                                    "pm.test('Error message about Sunday', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.message).to.include('domingo');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"sala\": \"Sala B\",\n    \"fecha\": \"2024-12-22\",\n    \"horaInicio\": \"10:00 AM\",\n    \"horaFin\": \"12:00 PM\",\n    \"proposito\": \"Prueba reserva en domingo\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Intenta crear reserva en domingo (debe rechazarse)"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Pruebas de Seguridad",
+            "item": [
+                {
+                    "name": "Acceso sin token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "",
+                                    "pm.test('Access denied message', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.error).to.be.true;",
+                                    "    pm.expect(jsonData.message).to.include('token');",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Intenta acceder sin token JWT"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Token inválido",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "",
+                                    "pm.test('Invalid token message', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.error).to.be.true;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer token_invalido_12345"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas"
+                            ]
+                        },
+                        "description": "Intenta acceder con token inválido"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Borrar reserva de otro usuario",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "pm.test('Status code is 403 or 404', function () {",
+                                    "    pm.expect(pm.response.code).to.be.oneOf([403, 404]);",
+                                    "});",
+                                    "",
+                                    "pm.test('Access denied or not found', function () {",
+                                    "    var jsonData = pm.response.json();",
+                                    "    pm.expect(jsonData.error).to.be.true;",
+                                    "});"
+                                ],
+                                "type": "text/javascript"
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/api/reservas/507f1f77bcf86cd799439011",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reservas",
+                                "507f1f77bcf86cd799439011"
+                            ]
+                        },
+                        "description": "Intenta cancelar reserva de otro usuario"
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Health Check",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test('Status code is 200', function () {",
+                            "    pm.response.to.have.status(200);",
+                            "});",
+                            "",
+                            "pm.test('API status is OK', function () {",
+                            "    var jsonData = pm.response.json();",
+                            "    pm.expect(jsonData.status).to.equal('OK');",
+                            "});"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                    "raw": "{{base_url}}/api/health",
+                    "host": [
+                        "{{base_url}}"
+                    ],
+                    "path": [
+                        "api",
+                        "health"
+                    ]
+                },
+                "description": "Verifica estado del API"
+            },
+            "response": []
+        }
+    ],
+    "event": [
+        {
+            "listen": "prerequest",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        },
+        {
+            "listen": "test",
+            "script": {
+                "type": "text/javascript",
+                "exec": [
+                    ""
+                ]
+            }
+        }
+    ],
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://localhost:3000",
+            "type": "string"
+        },
+        {
+            "key": "auth_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "user_id",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "reserva_id",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

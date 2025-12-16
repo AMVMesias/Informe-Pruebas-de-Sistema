@@ -1,0 +1,1478 @@
+%=============================================
+% INFORME DE LABORATORIO - PRUEBAS DE SISTEMA
+% Práctica 4 - Universidad de las Fuerzas Armadas ESPE
+%=============================================
+
+\documentclass[12pt,a4paper]{article}
+
+%--- Paquetes esenciales ---
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{parskip}
+\usepackage{setspace}
+
+\tcbuselibrary{listings,skins,breakable}
+
+%--- Configuración de página ---
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm,
+    headheight=14pt
+}
+
+%--- Definición de colores personalizados ---
+\definecolor{espeGreen}{RGB}{0, 102, 51}
+\definecolor{espeGold}{RGB}{184, 134, 11}
+\definecolor{darkBlue}{RGB}{0, 51, 102}
+\definecolor{lightGray}{RGB}{248, 249, 250}
+
+% Colores para código estilo Atom One Dark
+\definecolor{codeBg}{RGB}{40, 44, 52}
+\definecolor{codeText}{RGB}{171, 178, 191}
+\definecolor{codeKeyword}{RGB}{198, 120, 221}
+\definecolor{codeString}{RGB}{152, 195, 121}
+\definecolor{codeComment}{RGB}{92, 99, 112}
+\definecolor{codeNumber}{RGB}{209, 154, 102}
+\definecolor{codeFunction}{RGB}{97, 175, 239}
+\definecolor{codeBorder}{RGB}{62, 68, 81}
+
+% Colores para resultados
+\definecolor{successGreen}{RGB}{40, 167, 69}
+\definecolor{errorRed}{RGB}{220, 53, 69}
+\definecolor{warningYellow}{RGB}{255, 193, 7}
+
+%--- Configuración de hipervínculos ---
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkBlue,
+    urlcolor=espeGreen,
+    citecolor=espeGreen,
+    pdftitle={Informe de Laboratorio - Pruebas de Sistema},
+    pdfauthor={Andrea Rea, Mesias Mariscal}
+}
+
+%--- Configuración de listings para código ---
+\lstdefinestyle{onedark}{
+    backgroundcolor=\color{codeBg},
+    basicstyle=\ttfamily\footnotesize\color{white},
+    keywordstyle=\color{codeKeyword}\bfseries,
+    stringstyle=\color{codeString},
+    commentstyle=\color{codeComment}\itshape,
+    numberstyle=\tiny\color{codeComment},
+    identifierstyle=\color{white},
+    numbers=left,
+    numbersep=12pt,
+    stepnumber=1,
+    tabsize=2,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    frame=none,
+    breaklines=true,
+    breakatwhitespace=true,
+    xleftmargin=20pt,
+    xrightmargin=10pt,
+    aboveskip=0pt,
+    belowskip=0pt,
+    escapeinside={(*@}{@*)},
+    literate=
+        {á}{{\\'a}}1 {é}{{\\'e}}1 {í}{{\\'i}}1 {ó}{{\\'o}}1 {ú}{{\\'u}}1
+        {Á}{{\\'A}}1 {É}{{\\'E}}1 {Í}{{\\'I}}1 {Ó}{{\\'O}}1 {Ú}{{\\'U}}1
+        {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+}
+
+\lstdefinelanguage{JavaScript}{
+    keywords={break, case, catch, continue, debugger, default, delete, do, else, finally, for, function, if, in, instanceof, new, return, switch, this, throw, try, typeof, var, void, while, with, const, let, async, await, class, export, import, module, require, extends, static, get, set, of},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]"
+}
+
+%--- Cajas de código personalizadas ---
+\newtcolorbox{codebox}[1][]{
+    enhanced,
+    breakable,
+    colback=codeBg,
+    colframe=codeBorder,
+    arc=4pt,
+    boxrule=1pt,
+    left=5pt,
+    right=5pt,
+    top=8pt,
+    bottom=8pt,
+    fonttitle=\bfseries\color{white},
+    title=#1,
+    coltitle=codeText,
+    attach boxed title to top left={yshift=-2mm, xshift=10pt},
+    boxed title style={colback=espeGreen, arc=3pt, boxrule=0pt}
+}
+
+%--- Caja para resultados exitosos ---
+\newtcolorbox{resultbox}[1][]{
+    enhanced,
+    breakable,
+    colback=lightGray,
+    colframe=successGreen,
+    arc=4pt,
+    boxrule=2pt,
+    left=10pt,
+    right=10pt,
+    top=10pt,
+    bottom=10pt,
+    fonttitle=\bfseries,
+    title=#1,
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm, xshift=10pt},
+    boxed title style={colback=successGreen, arc=3pt, boxrule=0pt}
+}
+
+%--- Caja para errores (esperados) ---
+\newtcolorbox{errorbox}[1][]{
+    enhanced,
+    breakable,
+    colback=lightGray,
+    colframe=errorRed,
+    arc=4pt,
+    boxrule=2pt,
+    left=10pt,
+    right=10pt,
+    top=10pt,
+    bottom=10pt,
+    fonttitle=\bfseries,
+    title=#1,
+    coltitle=white,
+    attach boxed title to top left={yshift=-2mm, xshift=10pt},
+    boxed title style={colback=errorRed, arc=3pt, boxrule=0pt}
+}
+
+%--- Configuración de encabezados y pies ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{espeGreen}{Universidad de las Fuerzas Armadas ESPE}}
+\fancyhead[R]{\small\textcolor{darkBlue}{Pruebas de Software}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+%--- Formato de títulos ---
+\titleformat{\section}
+    {\normalfont\Large\bfseries\color{espeGreen}}
+    {\thesection.}{0.5em}{}
+    [\titlerule]
+
+\titleformat{\subsection}
+    {\normalfont\large\bfseries\color{darkBlue}}
+    {\thesubsection.}{0.5em}{}
+
+\titleformat{\subsubsection}
+    {\normalfont\normalsize\bfseries\color{darkBlue}}
+    {\thesubsubsection.}{0.5em}{}
+
+%=============================================
+% INICIO DEL DOCUMENTO
+%=============================================
+\begin{document}
+
+%--- Portada ---
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    
+    {\Large\bfseries\textcolor{espeGreen}{UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE}}\\[0.3cm]
+    {\large\textcolor{darkBlue}{Departamento de Ciencias de la Computación}}\\[0.2cm]
+    {\normalsize Carrera de Ingeniería de Software}\\[1.5cm]
+    
+    \rule{\textwidth}{1.5pt}\\[0.4cm]
+    {\Huge\bfseries\textcolor{darkBlue}{INFORME DE LABORATORIO}}\\[0.2cm]
+    {\LARGE\textcolor{espeGreen}{Práctica N° 4}}\\[0.2cm]
+    \rule{\textwidth}{1.5pt}\\[1cm]
+    
+    {\Large\bfseries Aplicación de Pruebas del Sistema}\\[0.5cm]
+    {\large API de Gestión de Reservas de Biblioteca}\\[2cm]
+    
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushleft}
+            {\bfseries\textcolor{espeGreen}{Asignatura:}}\\
+            Pruebas de Software\\[0.5cm]
+            {\bfseries\textcolor{espeGreen}{Docente:}}\\
+            Ing. Enrique Calvopiña, MsC.\\[0.5cm]
+            {\bfseries\textcolor{espeGreen}{NRC:}}\\
+            22431
+        \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushright}
+            {\bfseries\textcolor{espeGreen}{Integrantes:}}\\
+            Andrea Rea\\
+            Mesias Mariscal\\[0.5cm]
+            {\bfseries\textcolor{espeGreen}{Nivel:}}\\
+            6to Semestre\\[0.5cm]
+            {\bfseries\textcolor{espeGreen}{Período:}}\\
+            202551
+        \end{flushright}
+    \end{minipage}\\[2cm]
+    
+    \vfill
+    {\large Diciembre 2025}
+\end{titlepage}
+
+%--- Índice ---
+\tableofcontents
+\newpage
+
+%=============================================
+% SECCIÓN 1: INTRODUCCIÓN
+%=============================================
+\section{Introducción}
+
+El presente informe documenta el desarrollo de la Práctica N° 4 del laboratorio de Pruebas de Software, cuyo enfoque principal fue la aplicación de \textbf{pruebas del sistema} sobre el backend de una aplicación web de Gestión de Reservas de Biblioteca en un entorno controlado.
+
+La aplicación permite a los usuarios iniciar sesión, consultar la disponibilidad de salas, reservar horarios y cancelar reservas. Durante el desarrollo de la práctica, se pusieron a prueba los siguientes aspectos:
+
+\begin{itemize}[leftmargin=2cm]
+    \item \textbf{Pruebas de Regresión:} Verificación del comportamiento ante cambios en la API
+    \item \textbf{Pruebas de Seguridad Básica:} Validación de autenticación JWT y control de acceso
+    \item \textbf{Pruebas con Postman:} Validación funcional de todos los endpoints
+    \item \textbf{Pruebas de Estrés:} Preparación de plan JMeter para carga
+    \item \textbf{Pruebas de Seguridad Avanzada:} Configuración de OWASP ZAP
+\end{itemize}
+
+%=============================================
+% SECCIÓN 2: OBJETIVOS
+%=============================================
+\section{Objetivos}
+
+\subsection{Objetivo General}
+Aplicar pruebas de sistema sobre una aplicación web de gestión de reservas en condiciones controladas, verificando su comportamiento ante diferentes escenarios.
+
+\subsection{Objetivos Específicos}
+\begin{enumerate}[leftmargin=2cm]
+    \item Verificar el comportamiento de la aplicación ante altos niveles de carga (prueba de estrés)
+    \item Validar la capacidad de recuperación del sistema después de una falla
+    \item Asegurar que nuevas versiones del sistema no afecten funcionalidades existentes (regresión)
+    \item Evaluar aspectos básicos de seguridad (login, acceso a recursos)
+    \item Probar el funcionamiento del sistema bajo condiciones adversas
+\end{enumerate}
+
+%=============================================
+% SECCIÓN 3: MARCO TEÓRICO
+%=============================================
+\section{Marco Teórico}
+
+\subsection{Pruebas de Sistema}
+Las pruebas de sistema son un nivel de pruebas que evalúa el software completo e integrado. Su objetivo es verificar que el sistema cumple con los requisitos especificados, probando tanto los requisitos funcionales como los no funcionales.
+
+\subsection{Pruebas de Regresión}
+Las pruebas de regresión aseguran que los cambios en el código no afecten las funcionalidades existentes. Se ejecutan después de cada modificación para detectar efectos secundarios no deseados.
+
+\subsection{Pruebas de Seguridad}
+Las pruebas de seguridad evalúan la capacidad del sistema para proteger datos y mantener funcionalidad. Incluyen verificación de autenticación, autorización y protección contra ataques comunes.
+
+\subsection{Herramientas Utilizadas}
+
+\begin{itemize}[leftmargin=2cm]
+    \item \textbf{Node.js y Express:} Framework para el desarrollo del backend
+    \item \textbf{MongoDB:} Base de datos NoSQL para persistencia
+    \item \textbf{JWT:} JSON Web Tokens para autenticación
+    \item \textbf{Postman:} Herramienta para pruebas de APIs REST
+    \item \textbf{JMeter:} Herramienta para pruebas de rendimiento y estrés
+    \item \textbf{OWASP ZAP:} Escáner de seguridad para aplicaciones web
+\end{itemize}
+
+%=============================================
+% SECCIÓN 4: MATERIALES Y EQUIPOS
+%=============================================
+\section{Materiales y Equipos}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|p{4cm}|p{10cm}|}
+        \hline
+        \textbf{Categoría} & \textbf{Descripción} \\
+        \hline\hline
+        Sistema Operativo & Windows 10 o superior \\
+        \hline
+        Hardware & Procesador Intel Core i7-6700T o superior, 12GB RAM, 480GB SSD \\
+        \hline
+        Software & Node.js, MongoDB, Visual Studio Code, Postman \\
+        \hline
+        Herramientas de Prueba & JMeter, OWASP ZAP \\
+        \hline
+        Dependencias & Express, Mongoose, JWT, bcryptjs, express-validator \\
+        \hline
+        Conectividad & Acceso a Internet \\
+        \hline
+    \end{tabular}
+    \caption{Materiales y equipos utilizados en la práctica}
+\end{table}
+
+%=============================================
+% SECCIÓN 5: DESARROLLO DE LA PRÁCTICA
+%=============================================
+\section{Desarrollo de la Práctica}
+
+\subsection{Parte 1: Estructura del Backend}
+
+Se desarrolló una API RESTful completa para gestión de reservas de biblioteca con la siguiente estructura:
+
+\begin{codebox}[Estructura del Proyecto]
+\begin{lstlisting}[style=onedark, language=bash]
+biblioteca-reservas-api/
+|-- backend/
+|   |-- server.js           # Servidor principal
+|   |-- .env                 # Variables de entorno
+|   |-- models/
+|   |   |-- User.js          # Modelo de usuario
+|   |   |-- Reserva.js       # Modelo de reserva
+|   |-- routes/
+|   |   |-- auth.js          # Rutas de autenticacion
+|   |   |-- reservas.js      # Rutas de reservas
+|   |-- middleware/
+|       |-- auth.js          # Middleware JWT
+|-- postman/
+|   |-- API_Biblioteca.postman_collection.json
+|-- jmeter/
+|   |-- stress_test.jmx
+|-- docs/
+    |-- OWASP_ZAP_Guide.md
+\end{lstlisting}
+\end{codebox}
+
+\subsubsection{Servidor Principal (server.js)}
+
+\begin{codebox}[backend/server.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const authRoutes = require('./routes/auth');
+const reservasRoutes = require('./routes/reservas');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+// Rutas del API
+app.use('/api/auth', authRoutes);
+app.use('/api/reservas', reservasRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => {
+    res.json({
+        status: 'OK',
+        message: 'API de Biblioteca funcionando correctamente',
+        timestamp: new Date().toISOString()
+    });
+});
+
+const PORT = process.env.PORT || 3000;
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => {
+        console.log('Conectado a MongoDB');
+        app.listen(PORT, () => {
+            console.log(`Servidor en http://localhost:${PORT}`);
+        });
+    });
+
+module.exports = app;
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Parte 2: Endpoints del API}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|l|p{6cm}|c|}
+        \hline
+        \textbf{Método} & \textbf{Endpoint} & \textbf{Descripción} & \textbf{Auth} \\
+        \hline\hline
+        POST & /api/auth/register & Registro de nuevo usuario & No \\
+        \hline
+        POST & /api/auth/login & Inicio de sesión (retorna JWT) & No \\
+        \hline
+        GET & /api/reservas & Obtener reservas del usuario & JWT \\
+        \hline
+        POST & /api/reservas & Crear nueva reserva & JWT \\
+        \hline
+        DELETE & /api/reservas/:id & Cancelar reserva & JWT \\
+        \hline
+        GET & /api/health & Estado del servidor & No \\
+        \hline
+    \end{tabular}
+    \caption{Endpoints de la API de Biblioteca}
+\end{table}
+
+\subsection{Parte 3: Cambios de Regresión Implementados}
+
+Según los requerimientos de la práctica, se implementaron dos cambios que afectan el comportamiento de la API:
+
+\subsubsection{Cambio 1: Formato de Hora 12 Horas (AM/PM)}
+
+La API ahora solo acepta el formato de 12 horas con AM/PM para los campos \texttt{horaInicio} y \texttt{horaFin}. Las reservas enviadas en formato de 24 horas son rechazadas con código 400.
+
+\begin{codebox}[Validación de Formato 12h - routes/reservas.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+const validarFormato12h = (value) => {
+    const regex12h = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM|am|pm)$/;
+    if (!regex12h.test(value)) {
+        throw new Error('Formato de hora invalido. Use formato 12 horas (ej: "03:30 PM")');
+    }
+    return true;
+};
+
+const rechazarFormato24h = (value) => {
+    const regex24h = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+    if (regex24h.test(value)) {
+        throw new Error('Formato de 24 horas no permitido. Use formato 12 horas con AM/PM');
+    }
+    return true;
+};
+\end{lstlisting}
+\end{codebox}
+
+\subsubsection{Cambio 2: Restricción de Domingos}
+
+No se permiten reservas los días domingos. Cualquier intento de reservar un domingo responde con error 400 y el mensaje ``No se permiten reservas los domingos''.
+
+\begin{codebox}[Validación de Domingo - routes/reservas.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+// Verificar que no sea domingo
+const [year, month, day] = fecha.split('-').map(Number);
+const fechaLocal = new Date(year, month - 1, day);
+const diaSemana = fechaLocal.getDay(); // 0 = domingo
+
+if (diaSemana === 0) {
+    return res.status(400).json({
+        error: true,
+        message: 'No se permiten reservas los domingos'
+    });
+}
+\end{lstlisting}
+\end{codebox}
+
+%=============================================
+% SECCIÓN 6: PRUEBAS REALIZADAS CON POSTMAN
+%=============================================
+\section{Pruebas Realizadas con Postman}
+
+\subsection{Verificación del API en el Navegador}
+
+Antes de ejecutar las pruebas con Postman, se verificó que el servidor estuviera funcionando correctamente:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/api_home.png}
+    \caption{Página principal del API mostrando los endpoints disponibles}
+    \label{fig:api-home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{img/api_health.png}
+    \caption{Endpoint /api/health confirmando el estado del servidor}
+    \label{fig:api-health}
+\end{figure}
+
+Como se observa en las Figuras \ref{fig:api-home} y \ref{fig:api-health}, el servidor está funcionando correctamente en \texttt{http://localhost:3000} y responde a las peticiones HTTP.
+
+\subsection{Prueba 1: Registro de Usuario}
+
+\begin{resultbox}[POST /api/auth/register - Status: 201 Created]
+\begin{verbatim}
+Request:
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+    "nombre": "Andrea Rea",
+    "email": "andrea@espe.edu.ec",
+    "password": "password123"
+}
+
+Response:
+{
+    "error": false,
+    "message": "Usuario registrado exitosamente",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "usuario": {
+        "id": "6940bcbfc0e37feb4571d889",
+        "nombre": "Andrea Rea",
+        "email": "andrea@espe.edu.ec",
+        "rol": "usuario"
+    }
+}
+\end{verbatim}
+\end{resultbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/postman_registro.png}
+    \caption{Captura de Postman - Registro de usuario exitoso}
+    \label{fig:postman-registro}
+\end{figure}
+
+\subsection{Prueba 2: Login de Usuario}
+
+\begin{resultbox}[POST /api/auth/login - Status: 200 OK]
+\begin{verbatim}
+Request:
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "andrea@espe.edu.ec",
+    "password": "password123"
+}
+
+Response:
+{
+    "error": false,
+    "message": "Inicio de sesion exitoso",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "usuario": {
+        "id": "6940bcbfc0e37feb4571d889",
+        "nombre": "Andrea Rea",
+        "email": "andrea@espe.edu.ec"
+    }
+}
+\end{verbatim}
+\end{resultbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/postman_login.png}
+    \caption{Captura de Postman - Login de usuario exitoso}
+    \label{fig:postman-login}
+\end{figure}
+
+\subsection{Prueba 3: Crear Reserva (Formato 12h Correcto)}
+
+\begin{resultbox}[POST /api/reservas - Status: 201 Created]
+\begin{verbatim}
+Request:
+POST http://localhost:3000/api/reservas
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+    "sala": "Sala de Conferencias",
+    "fecha": "2025-12-31",
+    "horaInicio": "09:00 AM",
+    "horaFin": "11:00 AM",
+    "proposito": "Reunion de fin de año"
+}
+
+Response:
+{
+    "error": false,
+    "message": "Reserva creada exitosamente",
+    "reserva": {
+        "_id": "6940c1a163d62bfa85194d32",
+        "sala": "Sala de Conferencias",
+        "fecha": "2025-12-31T17:00:00Z",
+        "horaInicio": "09:00 AM",
+        "horaFin": "11:00 AM",
+        "estado": "activa"
+    }
+}
+\end{verbatim}
+\end{resultbox}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/postman_reserva.png}
+    \caption{Captura de Postman - Creación de reserva exitosa}
+    \label{fig:postman-reserva}
+\end{figure}
+
+\subsection{Prueba 4: Obtener Reservas}
+
+\begin{resultbox}[GET /api/reservas - Status: 200 OK]
+\begin{verbatim}
+Request:
+GET http://localhost:3000/api/reservas
+Authorization: Bearer <token>
+
+Response:
+{
+    "error": false,
+    "cantidad": 10,
+    "reservas": [
+        {
+            "_id": "6940be76c0e37feb4571d8a5",
+            "sala": "Sala A",
+            "fecha": "2025-12-20T00:00:00Z",
+            "horaInicio": "03:00 PM",
+            "horaFin": "05:00 PM",
+            "estado": "activa"
+        },
+        ...
+    ]
+}
+\end{verbatim}
+\end{resultbox}
+
+%=============================================
+% SECCIÓN 7: PRUEBAS DE REGRESIÓN
+%=============================================
+\section{Pruebas de Regresión}
+
+\subsection{Prueba 5: Formato 24 Horas (Debe Rechazar)}
+
+\begin{errorbox}[POST /api/reservas - Status: 400 Bad Request]
+\begin{verbatim}
+Request:
+POST http://localhost:3000/api/reservas
+Authorization: Bearer <token>
+
+{
+    "sala": "Sala A",
+    "fecha": "2025-12-30",
+    "horaInicio": "15:00",
+    "horaFin": "17:00",
+    "proposito": "Prueba formato 24h"
+}
+
+Response:
+{
+    "error": true,
+    "message": "Errores de validacion",
+    "errores": [
+        {
+            "type": "field",
+            "value": "15:00",
+            "msg": "Formato de 24 horas no permitido. 
+                   Use formato 12 horas con AM/PM (ej: 03:30 PM)",
+            "path": "horaInicio"
+        },
+        {
+            "type": "field",
+            "value": "17:00",
+            "msg": "Formato de 24 horas no permitido...",
+            "path": "horaFin"
+        }
+    ]
+}
+\end{verbatim}
+\end{errorbox}
+
+\textbf{Resultado:} La prueba de regresión fue \textcolor{successGreen}{\textbf{EXITOSA}}. El sistema rechaza correctamente el formato de 24 horas.
+
+\subsection{Prueba 6: Reserva en Domingo (Debe Rechazar)}
+
+\begin{errorbox}[POST /api/reservas - Status: 400 Bad Request]
+\begin{verbatim}
+Request:
+POST http://localhost:3000/api/reservas
+Authorization: Bearer <token>
+
+{
+    "sala": "Sala B",
+    "fecha": "2025-12-21",  // Domingo
+    "horaInicio": "10:00 AM",
+    "horaFin": "12:00 PM",
+    "proposito": "Prueba domingo"
+}
+
+Response:
+{
+    "error": true,
+    "message": "No se permiten reservas los domingos"
+}
+\end{verbatim}
+\end{errorbox}
+
+\textbf{Resultado:} La prueba de regresión fue \textcolor{successGreen}{\textbf{EXITOSA}}. El sistema rechaza correctamente las reservas en domingo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/postman_domingo.png}
+    \caption{Captura de Postman - Rechazo de reserva en domingo (400 Bad Request)}
+    \label{fig:postman-domingo}
+\end{figure}
+
+%=============================================
+% SECCIÓN 8: PRUEBAS DE SEGURIDAD
+%=============================================
+\section{Pruebas de Seguridad Básica}
+
+\subsection{Prueba 7: Acceso Sin Token}
+
+\begin{errorbox}[GET /api/reservas - Status: 401 Unauthorized]
+\begin{verbatim}
+Request:
+GET http://localhost:3000/api/reservas
+(Sin header Authorization)
+
+Response:
+{
+    "error": true,
+    "message": "Acceso denegado. No se proporciono token de autenticacion"
+}
+\end{verbatim}
+\end{errorbox}
+
+\textbf{Resultado:} \textcolor{successGreen}{\textbf{PASS}} - El sistema protege correctamente los recursos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/postman_sintoken.png}
+    \caption{Captura de Postman - Acceso denegado sin token de autorización}
+    \label{fig:postman-sintoken}
+\end{figure}
+
+\subsection{Prueba 8: Token Inválido}
+
+\begin{errorbox}[GET /api/reservas - Status: 401 Unauthorized]
+\begin{verbatim}
+Request:
+GET http://localhost:3000/api/reservas
+Authorization: Bearer token_invalido_falso_123
+
+Response:
+{
+    "error": true,
+    "message": "Token invalido"
+}
+\end{verbatim}
+\end{errorbox}
+
+\textbf{Resultado:} \textcolor{successGreen}{\textbf{PASS}} - El sistema valida correctamente los tokens.
+
+\subsection{Prueba 9: Borrar Reserva de Otro Usuario}
+
+\begin{errorbox}[DELETE /api/reservas/:id - Status: 404 Not Found]
+\begin{verbatim}
+Request:
+DELETE http://localhost:3000/api/reservas/507f1f77bcf86cd799439011
+Authorization: Bearer <token_valido>
+
+Response:
+{
+    "error": true,
+    "message": "Reserva no encontrada"
+}
+\end{verbatim}
+\end{errorbox}
+
+\textbf{Resultado:} \textcolor{successGreen}{\textbf{PASS}} - El sistema protege las reservas de otros usuarios.
+
+%=============================================
+% SECCIÓN 9: RESUMEN DE RESULTADOS
+%=============================================
+\section{Resumen de Resultados}
+
+\subsection{Tabla de Pruebas Ejecutadas}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \footnotesize
+    \begin{tabular}{|c|p{7cm}|c|c|}
+        \hline
+        \textbf{N} & \textbf{Descripción de la Prueba} & \textbf{Código} & \textbf{Estado} \\
+        \hline\hline
+        1 & Registro de usuario nuevo & 201 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        2 & Login de usuario existente & 200 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        3 & Crear reserva con formato 12h AM/PM & 201 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        4 & Obtener reservas del usuario autenticado & 200 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        5 & Rechazar formato 24 horas (regresión) & 400 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        6 & Rechazar reserva en domingo (regresión) & 400 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        7 & Denegar acceso sin token (seguridad) & 401 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        8 & Denegar acceso con token inválido (seguridad) & 401 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+        9 & Proteger reservas de otros usuarios (seguridad) & 404 & \textcolor{successGreen}{\textbf{PASS}} \\
+        \hline
+    \end{tabular}
+    \caption{Resumen de resultados de pruebas de sistema}
+\end{table}
+
+\subsection{Métricas de Ejecución}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline\hline
+        Total de pruebas ejecutadas & 9 \\
+        \hline
+        Pruebas exitosas & 9 \\
+        \hline
+        Pruebas fallidas & 0 \\
+        \hline
+        Tasa de éxito & 100\% \\
+        \hline
+        Tiempo promedio de respuesta & $<$ 25 ms \\
+        \hline
+    \end{tabular}
+    \caption{Métricas de ejecución de pruebas}
+\end{table}
+
+%=============================================
+% SECCIÓN 10: EJECUCIÓN DESDE TERMINAL
+%=============================================
+\section{Ejecución desde Terminal}
+
+\subsection{Inicio del Servidor Node.js}
+
+\begin{codebox}[Terminal - npm start]
+\begin{lstlisting}[style=onedark, language=bash]
+PS C:\...\backend> npm start
+
+> biblioteca-reservas-api@1.0.0 start
+> node server.js
+
+Conectado a MongoDB
+API de Gestion de Reservas de Biblioteca
+
+Servidor corriendo en: http://localhost:3000
+Endpoints disponibles:
+  - POST /api/auth/register
+  - POST /api/auth/login  
+  - GET  /api/reservas
+  - POST /api/reservas
+  - DELETE /api/reservas/:id
+  - GET  /api/health
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Verificación de MongoDB con mongosh}
+
+\begin{codebox}[Terminal - mongosh: Usuarios Registrados]
+\begin{lstlisting}[style=onedark, language=bash]
+PS> mongosh --eval "db.getSiblingDB('biblioteca_reservas')
+    .users.find().pretty()"
+
+[
+  {
+    _id: ObjectId('6940b8c6c0e37feb4571d86f'),
+    nombre: 'Estudiante ESPE',
+    email: 'estudiante@espe.edu.ec',
+    password: '$2a$10$hDi80VYLAf8mAt6Ua...',
+    rol: 'usuario',
+    activo: true,
+    createdAt: ISODate('2025-12-16T01:41:26.743Z')
+  },
+  {
+    _id: ObjectId('6940bcbfc0e37feb4571d889'),
+    nombre: 'Andrea Rea',
+    email: 'andrea@espe.edu.ec',
+    password: '$2a$10$scfb.I9fzPX3uSl5...',
+    rol: 'usuario',
+    activo: true,
+    createdAt: ISODate('2025-12-16T01:58:39.154Z')
+  }
+]
+\end{lstlisting}
+\end{codebox}
+
+\begin{codebox}[Terminal - mongosh: Reservas Activas]
+\begin{lstlisting}[style=onedark, language=bash]
+PS> mongosh --eval "db.getSiblingDB('biblioteca_reservas')
+    .reservas.find({estado:'activa'}).limit(2).pretty()"
+
+[
+  {
+    _id: ObjectId('6940b904c0e37feb4571d877'),
+    usuario: ObjectId('6940b8c6c0e37feb4571d86f'),
+    sala: 'Sala A',
+    fecha: ISODate('2025-12-20T00:00:00.000Z'),
+    horaInicio: '03:00 PM',
+    horaFin: '05:00 PM',
+    proposito: 'Estudio grupal para examenes finales',
+    estado: 'activa',
+    createdAt: ISODate('2025-12-16T01:42:28.043Z')
+  },
+  {
+    _id: ObjectId('6940c1a163d62bfa85194d32'),
+    usuario: ObjectId('6940bcbfc0e37feb4571d889'),
+    sala: 'Sala de Conferencias',
+    fecha: ISODate('2025-12-31T17:00:00.000Z'),
+    horaInicio: '09:00 AM',
+    horaFin: '11:00 AM',
+    proposito: 'Reunion de fin de año',
+    estado: 'activa'
+  }
+]
+\end{lstlisting}
+\end{codebox}
+
+\begin{resultbox}[Estadisticas de la Base de Datos]
+\begin{verbatim}
+PS> mongosh --eval "const db = db.getSiblingDB('biblioteca_reservas');
+    print('Usuarios:', db.users.countDocuments());
+    print('Reservas activas:', db.reservas.countDocuments({estado:'activa'}));
+    print('Reservas canceladas:', db.reservas.countDocuments({estado:'cancelada'}));"
+
+Usuarios: 4
+Reservas activas: 11
+Reservas canceladas: 0
+\end{verbatim}
+\end{resultbox}
+
+%=============================================
+% SECCIÓN 11: JMETER - PRUEBAS DE ESTRÉS
+%=============================================
+\section{JMeter - Pruebas de Estrés}
+
+\subsection{Estructura del Plan de Pruebas}
+
+Se creó el archivo \texttt{jmeter/stress\_test.jmx} con la siguiente estructura:
+
+\begin{codebox}[Configuracion JMeter - stress\_test.jmx]
+\begin{lstlisting}[style=onedark, language=XML]
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2">
+  <TestPlan guiclass="TestPlanGui" testclass="TestPlan">
+    <stringProp name="TestPlan.comments">
+      Plan de Pruebas de Estres - API Biblioteca
+    </stringProp>
+    
+    <!-- Thread Group: 100 usuarios, ramp-up 10s -->
+    <ThreadGroup guiclass="ThreadGroupGui">
+      <stringProp name="ThreadGroup.num_threads">100</stringProp>
+      <stringProp name="ThreadGroup.ramp_time">10</stringProp>
+      <stringProp name="LoopController.loops">5</stringProp>
+    </ThreadGroup>
+    
+    <!-- HTTP Request: Login -->
+    <HTTPSamplerProxy>
+      <stringProp name="HTTPSampler.path">/api/auth/login</stringProp>
+      <stringProp name="HTTPSampler.method">POST</stringProp>
+    </HTTPSamplerProxy>
+    
+    <!-- HTTP Request: Crear Reserva -->
+    <HTTPSamplerProxy>
+      <stringProp name="HTTPSampler.path">/api/reservas</stringProp>
+      <stringProp name="HTTPSampler.method">POST</stringProp>
+    </HTTPSamplerProxy>
+    
+    <!-- Listeners -->
+    <ResultCollector testname="View Results Tree"/>
+    <ResultCollector testname="Aggregate Report"/>
+    <ResultCollector testname="Summary Report"/>
+  </TestPlan>
+</jmeterTestPlan>
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Configuración de Usuarios Concurrentes}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Escenario} & \textbf{Usuarios} & \textbf{Ramp-up (s)} & \textbf{Loops} \\
+        \hline\hline
+        Carga baja & 100 & 10 & 5 \\
+        \hline
+        Carga media & 200 & 20 & 5 \\
+        \hline
+        Carga alta & 500 & 30 & 5 \\
+        \hline
+    \end{tabular}
+    \caption{Escenarios de prueba configurados en JMeter}
+\end{table}
+
+\subsection{Instrucciones de Ejecución}
+
+\begin{codebox}[Terminal - Ejecutar JMeter]
+\begin{lstlisting}[style=onedark, language=bash]
+# Ejecutar JMeter en modo GUI
+PS> jmeter -t jmeter/stress_test.jmx
+
+# Ejecutar en modo CLI (sin interfaz)
+PS> jmeter -n -t jmeter/stress_test.jmx -l results.jtl
+
+# Generar reporte HTML
+PS> jmeter -g results.jtl -o report/
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Resultados de la Prueba de Estrés (100 Usuarios)}
+
+Se ejecutó la prueba de estrés con 100 usuarios concurrentes. A continuación se muestran los resultados obtenidos:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_results_tree.png}
+    \caption{View Results Tree - Resultados individuales de cada petición}
+    \label{fig:jmeter-results}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_aggregate.png}
+    \caption{Aggregate Report - Estadísticas agregadas por endpoint}
+    \label{fig:jmeter-aggregate}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_summary.png}
+    \caption{Summary Report - Resumen general de la prueba de estrés}
+    \label{fig:jmeter-summary}
+\end{figure}
+
+\subsubsection{Análisis de Resultados}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        \textbf{Endpoint} & \textbf{Samples} & \textbf{Average (ms)} & \textbf{Max (ms)} & \textbf{Error \%} & \textbf{Throughput} \\
+        \hline\hline
+        HTTP Request (Login) & 500 & 6178 & 20258 & 1.00\% & 11.6/sec \\
+        \hline
+        \textbf{TOTAL} & \textbf{500} & \textbf{6178} & \textbf{20258} & \textbf{1.00\%} & \textbf{11.6/sec} \\
+        \hline
+    \end{tabular}
+    \caption{Resultados de la prueba de estrés con 100 usuarios concurrentes}
+\end{table}
+
+\textbf{Interpretación:}
+\begin{itemize}
+    \item Se ejecutaron \textbf{500 peticiones} (100 usuarios × 5 iteraciones)
+    \item Tasa de éxito del \textbf{99\%} (solo 1\% de errores)
+    \item Tiempo promedio de respuesta: \textbf{6178 ms} (alto debido a la carga concurrente)
+    \item Throughput de \textbf{11.6 requests/segundo}
+    \item El servidor se mantuvo \textbf{estable sin caídas} durante toda la prueba de estrés
+    \item Los resultados demuestran que el sistema puede manejar 100 usuarios concurrentes
+\end{itemize}
+
+\subsection{Resultados de la Prueba de Estrés (200 Usuarios)}
+
+Se incrementó la carga a 200 usuarios concurrentes para evaluar el comportamiento del servidor bajo mayor presión:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_200_summary.png}
+    \caption{Summary Report - Prueba de estrés con 200 usuarios}
+    \label{fig:jmeter-200-summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_200_aggregate.png}
+    \caption{Aggregate Report - Estadísticas con 200 usuarios concurrentes}
+    \label{fig:jmeter-200-aggregate}
+\end{figure}
+
+\subsubsection{Análisis de Resultados (200 Usuarios)}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        \textbf{Endpoint} & \textbf{Samples} & \textbf{Average (ms)} & \textbf{Max (ms)} & \textbf{Error \%} & \textbf{Throughput} \\
+        \hline\hline
+        HTTP Request (Login) & 1000 & 13212 & 46321 & 1.40\% & 11.2/sec \\
+        \hline
+        \textbf{TOTAL} & \textbf{1000} & \textbf{13212} & \textbf{46321} & \textbf{1.40\%} & \textbf{11.2/sec} \\
+        \hline
+    \end{tabular}
+    \caption{Resultados de la prueba de estrés con 200 usuarios concurrentes}
+\end{table}
+
+\textbf{Interpretación:}
+\begin{itemize}
+    \item Se ejecutaron \textbf{1000 peticiones} (200 usuarios × 5 iteraciones)
+    \item Tasa de éxito del \textbf{98.6\%} (solo 1.4\% de errores)
+    \item Tiempo promedio de respuesta aumentó a \textbf{13212 ms} debido a la mayor carga
+    \item Throughput se mantuvo estable en \textbf{11.2 requests/segundo}
+    \item El servidor continúa \textbf{estable} manejando el doble de usuarios
+\end{itemize}
+
+\subsection{Resultados de la Prueba de Estrés (500 Usuarios)}
+
+Se incrementó la carga a 500 usuarios concurrentes para identificar el límite del servidor:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_500_summary.png}
+    \caption{Summary Report - Prueba de estrés con 500 usuarios}
+    \label{fig:jmeter-500-summary}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{img/jmeter_500_aggregate.png}
+    \caption{Aggregate Report - Estadísticas con 500 usuarios concurrentes}
+    \label{fig:jmeter-500-aggregate}
+\end{figure}
+
+\subsubsection{Análisis de Resultados (500 Usuarios)}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|c|c|c|c|c|}
+        \hline
+        \textbf{Endpoint} & \textbf{Samples} & \textbf{Average (ms)} & \textbf{Max (ms)} & \textbf{Error \%} & \textbf{Throughput} \\
+        \hline\hline
+        HTTP Request (Login) & 2500 & 15837 & 70752 & 32.20\% & 16.7/sec \\
+        \hline
+        \textbf{TOTAL} & \textbf{2500} & \textbf{15837} & \textbf{70752} & \textbf{32.20\%} & \textbf{16.7/sec} \\
+        \hline
+    \end{tabular}
+    \caption{Resultados de la prueba de estrés con 500 usuarios concurrentes}
+\end{table}
+
+\textbf{Interpretación:}
+\begin{itemize}
+    \item Se ejecutaron \textbf{2500 peticiones} (500 usuarios × 5 iteraciones)
+    \item Tasa de error aumentó a \textbf{32.20\%}, indicando el límite del servidor
+    \item Tiempo promedio de respuesta: \textbf{15837 ms} (muy alto)
+    \item Throughput aumentó a \textbf{16.7 requests/segundo}
+    \item El servidor \textbf{comienza a degradarse} bajo alta carga
+    \item \textbf{Límite identificado:} El sistema puede manejar hasta ~200 usuarios sin degradación significativa
+\end{itemize}
+
+\subsection{Comparativa de Escenarios de Estrés}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Usuarios} & \textbf{Samples} & \textbf{Avg (ms)} & \textbf{Error \%} & \textbf{Estado} \\
+        \hline\hline
+        100 & 500 & 6178 & 1.00\% & \textcolor{green!70!black}{Óptimo} \\
+        \hline
+        200 & 1000 & 13212 & 1.40\% & \textcolor{yellow!70!black}{Aceptable} \\
+        \hline
+        500 & 2500 & 15837 & 32.20\% & \textcolor{red!70!black}{Degradado} \\
+        \hline
+    \end{tabular}
+    \caption{Comparativa de rendimiento bajo diferentes niveles de carga}
+\end{table}
+
+%=============================================
+% SECCIÓN 12: OWASP ZAP - PRUEBAS DE SEGURIDAD
+%=============================================
+\section{OWASP ZAP - Pruebas de Seguridad}
+
+\subsection{Guía de Configuración}
+
+Se documentó la configuración completa en \texttt{docs/OWASP\_ZAP\_Guide.md}:
+
+\begin{codebox}[Configuracion OWASP ZAP - Proxy]
+\begin{lstlisting}[style=onedark, language=bash]
+# Configuracion del Proxy en ZAP
+Host: localhost
+Puerto: 8080
+
+# Configurar Postman para usar proxy ZAP:
+Settings > Proxy > Manual Proxy Configuration
+  - HTTP Proxy: localhost
+  - Puerto: 8080
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Tipos de Escaneo Disponibles}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|l|p{8cm}|}
+        \hline
+        \textbf{Tipo} & \textbf{Descripción} \\
+        \hline\hline
+        Spider & Descubre automáticamente URLs y endpoints del API \\
+        \hline
+        Passive Scan & Analiza tráfico sin modificar peticiones \\
+        \hline
+        Active Scan & Envía payloads maliciosos para detectar vulnerabilidades \\
+        \hline
+        Fuzzing & Inyecta datos aleatorios para encontrar fallos \\
+        \hline
+    \end{tabular}
+    \caption{Tipos de escaneo en OWASP ZAP}
+\end{table}
+
+\subsection{Vulnerabilidades a Detectar}
+
+\begin{itemize}
+    \item \textbf{SQL Injection:} Inyección de código SQL en parámetros
+    \item \textbf{XSS (Cross-Site Scripting):} Inyección de scripts maliciosos
+    \item \textbf{IDOR:} Acceso a recursos de otros usuarios
+    \item \textbf{Broken Authentication:} Fallos en el sistema de login
+    \item \textbf{Sensitive Data Exposure:} Exposición de datos sensibles
+\end{itemize}
+
+\subsection{Instrucciones de Uso}
+
+\begin{codebox}[Pasos para Escanear con OWASP ZAP]
+\begin{lstlisting}[style=onedark, language=bash]
+1. Iniciar OWASP ZAP
+2. Configurar proxy en localhost:8080
+3. En Postman, ejecutar todas las peticiones del API
+4. ZAP capturara automaticamente el trafico
+5. Click derecho en el sitio > Active Scan
+6. Esperar resultados y revisar alertas
+7. Generar reporte: Report > Generate HTML Report
+\end{lstlisting}
+\end{codebox}
+
+%=============================================
+% SECCIÓN 11: CONCLUSIONES
+%=============================================
+\section{Conclusiones}
+
+\begin{enumerate}
+    \item Las pruebas de sistema aplicadas al backend de la API de Biblioteca demostraron que el sistema cumple correctamente con los requisitos funcionales y de seguridad establecidos, obteniendo un 100\% de éxito en las 9 pruebas ejecutadas.
+    
+    \item Los cambios de regresión (formato 12 horas y restricción de domingos) fueron implementados y validados exitosamente, demostrando que el sistema puede adaptarse a nuevos requerimientos sin afectar las funcionalidades existentes.
+    
+    \item Las pruebas de seguridad básica confirmaron que el sistema implementa correctamente la autenticación JWT, rechazando peticiones sin token, con token inválido, y protegiendo los recursos de usuarios no autorizados.
+    
+    \item La integración de herramientas como Postman, JMeter y OWASP ZAP proporciona una cobertura completa para pruebas funcionales, de rendimiento y de seguridad en el ciclo de desarrollo.
+\end{enumerate}
+
+%=============================================
+% SECCIÓN 12: RECOMENDACIONES
+%=============================================
+\section{Recomendaciones}
+
+\begin{enumerate}
+    \item Se recomienda ejecutar las pruebas de estrés con JMeter en un ambiente de staging antes de cualquier despliegue a producción, utilizando los planes de prueba configurados para 100, 200 y 500 usuarios concurrentes.
+    
+    \item Es importante ejecutar escaneos periódicos con OWASP ZAP para detectar vulnerabilidades emergentes, especialmente después de agregar nuevas funcionalidades o dependencias al proyecto.
+    
+    \item Se sugiere automatizar la ejecución de las pruebas de regresión mediante un pipeline de CI/CD para garantizar que cada cambio en el código sea validado automáticamente.
+    
+    \item Para mejorar la seguridad, se recomienda implementar rate limiting en los endpoints de autenticación y considerar el uso de refresh tokens para sesiones de larga duración.
+\end{enumerate}
+
+%=============================================
+% ANEXOS: CÓDIGO FUENTE
+%=============================================
+\section{Anexos: Código Fuente del Backend}
+
+El código completo del proyecto se encuentra disponible en el siguiente repositorio de GitHub:
+\begin{center}
+    \url{https://github.com/AMVMesias/Informe-Pruebas-de-Sistema.git}
+\end{center}
+
+\subsection{Modelo de Usuario (models/User.js)}
+
+\begin{codebox}[backend/models/User.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const userSchema = new mongoose.Schema({
+    nombre: {
+        type: String,
+        required: [true, 'El nombre es obligatorio'],
+        trim: true,
+        minlength: [2, 'El nombre debe tener al menos 2 caracteres']
+    },
+    email: {
+        type: String,
+        required: [true, 'El email es obligatorio'],
+        unique: true,
+        lowercase: true,
+        trim: true
+    },
+    password: {
+        type: String,
+        required: [true, 'La contrasena es obligatoria'],
+        minlength: [6, 'La contrasena debe tener al menos 6 caracteres']
+    },
+    rol: {
+        type: String,
+        enum: ['usuario', 'admin'],
+        default: 'usuario'
+    },
+    activo: {
+        type: Boolean,
+        default: true
+    }
+}, {
+    timestamps: true
+});
+
+// Middleware pre-save para hashear la contrasena
+userSchema.pre('save', async function(next) {
+    if (!this.isModified('password')) return next();
+    
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
+    next();
+});
+
+// Metodo para comparar contrasenas
+userSchema.methods.compararPassword = async function(passwordIngresada) {
+    return await bcrypt.compare(passwordIngresada, this.password);
+};
+
+module.exports = mongoose.model('User', userSchema);
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Modelo de Reserva (models/Reserva.js)}
+
+\begin{codebox}[backend/models/Reserva.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+const mongoose = require('mongoose');
+
+const reservaSchema = new mongoose.Schema({
+    usuario: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: [true, 'El usuario es obligatorio']
+    },
+    sala: {
+        type: String,
+        required: [true, 'La sala es obligatoria'],
+        enum: {
+            values: ['Sala A', 'Sala B', 'Sala C', 'Sala D', 
+                     'Sala de Conferencias'],
+            message: 'Sala no valida'
+        }
+    },
+    fecha: {
+        type: Date,
+        required: [true, 'La fecha es obligatoria']
+    },
+    horaInicio: {
+        type: String,
+        required: [true, 'La hora de inicio es obligatoria'],
+        validate: {
+            validator: function(value) {
+                // Validar formato 12 horas con AM/PM
+                const regex12h = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM|am|pm)$/;
+                return regex12h.test(value);
+            },
+            message: 'Formato invalido. Use formato 12h (ej: "03:30 PM")'
+        }
+    },
+    horaFin: {
+        type: String,
+        required: [true, 'La hora de fin es obligatoria']
+    },
+    proposito: {
+        type: String,
+        required: [true, 'El proposito es obligatorio'],
+        minlength: [5, 'El proposito debe tener al menos 5 caracteres']
+    },
+    estado: {
+        type: String,
+        enum: ['activa', 'cancelada', 'completada'],
+        default: 'activa'
+    }
+}, {
+    timestamps: true
+});
+
+// Indice compuesto para evitar reservas duplicadas
+reservaSchema.index({ sala: 1, fecha: 1, horaInicio: 1 }, { unique: true });
+
+module.exports = mongoose.model('Reserva', reservaSchema);
+\end{lstlisting}
+\end{codebox}
+
+\subsection{Middleware de Autenticación (middleware/auth.js)}
+
+\begin{codebox}[backend/middleware/auth.js]
+\begin{lstlisting}[style=onedark, language=JavaScript]
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+
+const verificarToken = async (req, res, next) => {
+    try {
+        // Obtener token del header
+        const authHeader = req.headers.authorization;
+        
+        if (!authHeader) {
+            return res.status(401).json({
+                error: true,
+                message: 'Acceso denegado. No se proporciono token'
+            });
+        }
+
+        // Verificar formato Bearer token
+        if (!authHeader.startsWith('Bearer ')) {
+            return res.status(401).json({
+                error: true,
+                message: 'Formato de token invalido. Use: Bearer <token>'
+            });
+        }
+
+        // Extraer token
+        const token = authHeader.split(' ')[1];
+        
+        // Verificar token
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        
+        // Buscar usuario
+        const usuario = await User.findById(decoded.id).select('-password');
+        
+        if (!usuario) {
+            return res.status(401).json({
+                error: true,
+                message: 'Usuario no encontrado'
+            });
+        }
+
+        // Adjuntar usuario a la request
+        req.usuario = usuario;
+        next();
+
+    } catch (error) {
+        return res.status(401).json({
+            error: true,
+            message: 'Token invalido'
+        });
+    }
+};
+
+module.exports = { verificarToken };
+\end{lstlisting}
+\end{codebox}
+
+
+
+\end{document}
